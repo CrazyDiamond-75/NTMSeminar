@@ -1,0 +1,3 @@
+[submodule "topicGPT"]
+	path = topicGPT
+	url = https://github.com/chtmp223/topicGPT.git
