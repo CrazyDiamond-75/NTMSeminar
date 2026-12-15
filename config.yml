@@ -1,0 +1,31 @@
+verbose: True
+
+# Generated using convert_to_jsonl.py script
+data_train: "data/input/arxiv_papers_train.jsonl"
+data_test: "data/input/arxiv_papers_test.jsonl"
+data_vali: "data/input/arxiv_papers_vali.jsonl"
+
+# Covers the first and second pass, which are used to generate topics.
+# As we already have a list of topics, we can skip this step, but I will still use it.
+# This can be understood as some sort of training.
+generation:
+  # Same is in the original.
+  prompt: "prompt/generation_1.txt"
+  # Modified to make sense for this dataset.
+  seed: "prompt/seed_1.md"
+  output: "data/output/generation_1.jsonl"
+  topic_output: "data/output/generation_2.jsonl"
+
+# Not needed for the assignments
+refining_topics: False
+generate_subtopics: False
+
+
+# Same prompts as in the original.
+# Used to assign the generated topics or the topics from the seed_1.md file to the abstracts.
+assignment:
+  prompt: "prompt/assignment.txt"
+  output: "data/output/sample/assignment.jsonl"
+correction:
+  prompt: "prompt/correction.txt"
+  output: "data/output/sample/assignment_corrected.jsonl"
