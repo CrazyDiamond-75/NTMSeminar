@@ -1,6 +1,11 @@
 #!/usr/bin/env python
 
-import csv, json, sys
+import csv, json, sys, re
+
+# Used to convert the arxiv topic labels to human language
+from arxivql.taxonomy import categories_by_id
+
+# IMPORTANT: I REMOVED LINE 11293 OF THE ORIGINAL DATASET AS IT ONLY CONTAINS AN ERROR RELATED TO THE DATA COLLECTION.
 
 INPUT = sys.argv[1]
 OUTPT = INPUT[: len(INPUT) - 4] + "_train.jsonl"
@@ -8,8 +13,7 @@ OUTPT_T = INPUT[: len(INPUT) - 4] + "_test.jsonl"
 OUTPT_V = INPUT[: len(INPUT) - 4] + "_vali.jsonl"
 
 # Default value for sampled training set.
-# Required, as else the training would take about 360 hours.
-TRAIN_PERCENTAGE = 5
+TRAIN_PERCENTAGE = 100
 
 # Default value for sampled validation set.
 V_PERCENTAGE = 50
@@ -18,6 +22,8 @@ if not INPUT:
     sys.exit(1)
 
 new_cols = {"title": "id", "abstract": "text", "category": "label"}
+
+# new_labels = lambda txt: re.sub(r"[^\w\s]", "_", txt)  # Converts periods to underscores.
 
 # Load once to get entry counts
 with open(INPUT, newline="", encoding="utf-8") as csvfile:
@@ -32,6 +38,8 @@ should_be_sampled_v = set(
     ]
 )
 
+seen = set()
+
 with open(INPUT, newline="", encoding="utf-8") as csvfile:
     reader = csv.DictReader(csvfile)
 
@@ -45,6 +53,15 @@ with open(INPUT, newline="", encoding="utf-8") as csvfile:
 
                     # Adds the title to the text.
                     row["text"] = row["id"] + ": " + row["text"]
+
+                    # Cleans up the labels for topicGPT.
+                    lookup = categories_by_id[row["label"]]
+                    row["label"] = lookup.name
+
+                    # Add a line to the output `topic_output` file.
+                    if row["label"] not in seen:
+                        print(f"[1] {lookup.name} (Count: 1): {lookup.description}")
+                        seen.add(row["label"])
 
                     # Checks if the row should only be part of the testing dataset
                     if row["id"][0] in ["t", "T"]:

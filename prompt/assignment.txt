@@ -1,4 +1,4 @@
-You will receive a document and a topic hierarchy. Assign the document to the most relevant topics the hierarchy. Then, output the topic labels, assignment reasoning and supporting quotes from the document. DO NOT make up new topics or quotes.  
+You will receive a document and a topic hierarchy. Assign the document to the most relevant topic. Then, output the topic label, assignment reasoning and supporting quotes from the document. DO NOT make up new topics or quotes.
 
 [Topic Hierarchy]
 {tree}
